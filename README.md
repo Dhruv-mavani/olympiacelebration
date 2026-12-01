@@ -11,7 +11,9 @@ Sample website for a private party room in Pandesara, Surat. Plain HTML, CSS and
 | `images/` | Photos. Overwrite a file with the same name to swap it |
 | `BUSINESS-INFO.md` | Collected details, sources and open questions |
 
-Design: "your name in neon". The visitor's name and occasion light up on the opening sign and carry into the booking message. Further down, scrolling flies around the room while neon traces each corner (`tour` in `data.js`; the outlines are drawn for `images/flower-ceiling.webp`, so a new photo needs new outlines).
+Wacko Studios branding (header, hero, ribbon, booking, studio card, footer) is in `index.html` and the "Wacko Studios branding" block of `styles.css`. Logos in `images/wacko-*.svg` come from wackostudios.in.
+
+Design: "your name in neon". The visitor's name and occasion light up on the opening sign and carry into the booking message. Further down, scrolling walks through the room: each corner opens through an arch-shaped doorway (photos and captions are in the `walk` section of `index.html`).
 
 Prices also appear in `index.html` (fallback text and meta description) and `hero_hint` in `i18n.js`, so update those too.
 

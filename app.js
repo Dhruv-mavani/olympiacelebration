@@ -89,112 +89,88 @@
   });
   $("#name").addEventListener("keydown", e => { if (e.key === "Enter") e.target.blur(); });
 
-  /* ---------- Neon room tour: scrolling flies a camera around the photo while neon traces each corner ---------- */
-  const trace = $("#tour"), room = $("#room"), world = $("#world"), art = $("#traces"), items = $$(".spots li");
+  /* ---------- Walk through the room: scrolling grows an arched doorway until you step into the next corner ---------- */
+  const walk = $("#walk"), door = $("#door"), rooms = $$(".rooms li");
+  const scenes = rooms.map(li => $(".scene", li)), photos = scenes.map(s => $("img", s));
   const clamp = v => Math.min(1, Math.max(0, v));
   const glide = v => v < 0.5 ? 4 * v * v * v : 1 - Math.pow(-2 * v + 2, 3) / 2;
-  const svg = (tag, attrs) => {
-    const n = document.createElementNS("http://www.w3.org/2000/svg", tag);
-    Object.entries(attrs).forEach(([k, v]) => n.setAttribute(k, v));
-    return n;
-  };
-  const PW = 1036, PH = 1844, WIDE = [PW / 2, PH / 2, PW];
-  const units = S.tour.length + 1; // one per stop, plus the pull-back
+  const lerp = (a, b, k) => a + (b - a) * k;
+  const HOLD = 0.35; // share of each step where the photo is shown clean, with no doorway
+  const units = rooms.length - 1 + 0.4; // one per doorway, plus a short rest on the last photo
+  let queued = false, current = -1, openness = [];
 
-  // Every shape is three stacked strokes (halo, colour, white core), which is cheaper than an SVG blur.
-  const stops = S.tour.map(stop => {
-    const group = svg("g", { class: "corner" });
-    const shapes = stop.paths.map(d => {
-      const layers = ["halo", "gas", "core"].map(c => svg("path", { d, class: c, pathLength: 1 }));
-      group.append(...layers);
-      return { layers };
-    });
-    art.append(group);
-    shapes.forEach(s => { s.length = s.layers[2].getTotalLength(); });
-    return { group, shapes, total: shapes.reduce((sum, s) => sum + s.length, 0) };
-  });
-  const spark = svg("circle", { class: "spark" });
-  art.append(spark);
-
-  // Draws the first "amount" (0 to 1) of a stop's shapes, in order. Returns where the tip is, if mid-line.
-  function paint(stop, amount) {
-    let left = amount * stop.total, tip = null;
-    stop.shapes.forEach(s => {
-      const part = clamp(left / s.length);
-      if (part > 0 && part < 1) tip = s.layers[2].getPointAtLength(part * s.length);
-      s.layers.forEach(p => { p.style.strokeDashoffset = 1 - part; p.style.visibility = part ? "visible" : "hidden"; });
-      left -= s.length;
-    });
-    return tip;
-  }
-  const mix = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k);
-  function aim([cx, cy, w]) {
-    const W = room.clientWidth, H = room.clientHeight, cover = Math.max(W / PW, H / PH);
-    const k = Math.max(cover, Math.min(W / w, H / (w * PH / PW)));
-    const x = Math.min(0, Math.max(W - PW * k, W / 2 - cx * k)), y = Math.min(0, Math.max(H - PH * k, H / 2 - cy * k));
-    world.style.transform = `translate(${x}px, ${y}px) scale(${k})`;
-    art.style.setProperty("--u", 1 / k + "px"); // keeps tubes the same thickness at every zoom
-    spark.setAttribute("r", 4 / k);
+  // The doorway at "q" (0 to 1): it rises from the floor, then grows to fill the whole frame.
+  function arch(q) {
+    const W = scenes[0].clientWidth, H = scenes[0].clientHeight;
+    const wideScreen = innerWidth > 820; // the desktop frame is itself an arch; phones are full screen
+    const rise = glide(clamp(q / 0.35)), grow = glide(clamp((q - 0.35) / 0.65));
+    const w = lerp(W * 0.4, W, grow), h = lerp(H * 0.4 * rise, H, grow), bottom = lerp(H * 0.2, 0, grow);
+    const radius = Math.min(h, lerp(w / 2, wideScreen ? W / 2 : 0, wideScreen ? grow : clamp((grow - 0.75) / 0.25)));
+    return { top: H - bottom - h, side: (W - w) / 2, bottom, w, h, radius };
   }
 
-  let queued = false, current = -1;
-  function drawTour() {
+  function drawWalk() {
     queued = false;
-    const scrub = trace.classList.contains("scrub");
-    let step = units;
-    if (scrub) {
-      const box = trace.getBoundingClientRect();
-      step = clamp((64 - box.top) / (box.height - $(".pin").offsetHeight)) * units;
-    }
-    const active = Math.min(units - 1, Math.floor(step)), finale = active === units - 1;
-    const local = clamp(step - active);
-
-    let tip = null;
-    stops.forEach((stop, i) => {
-      // Lines start drawing as the camera arrives and finish before it leaves.
-      const found = paint(stop, scrub ? clamp((step - i - 0.2) / 0.65) : 1);
-      if (i === active) tip = found;
-      stop.group.classList.toggle("past", scrub && !finale && i !== active);
+    if (!walk.classList.contains("scrub")) return;
+    const box = walk.getBoundingClientRect(), pin = $(".pin", walk);
+    const step = clamp((64 - box.top) / (box.height - pin.offsetHeight)) * units;
+    // openness[i] is how far the doorway into photo i has opened.
+    openness = scenes.map((_, i) => i === 0 ? 1 : clamp((step - (i - 1) - HOLD) / (1 - HOLD)));
+    let moving = null;
+    scenes.forEach((scene, i) => {
+      const q = openness[i], next = openness[i + 1] || 0;
+      scene.style.visibility = q > 0 && next < 1 ? "visible" : "hidden";
+      const a = arch(q);
+      scene.style.clipPath = `inset(${a.top}px ${a.side}px ${a.bottom}px ${a.side}px round ${a.radius}px ${a.radius}px 0 0)`;
+      // Walking forward: the room you are leaving comes closer, the one ahead settles into place.
+      photos[i].style.transform = `scale(${(1.18 - 0.18 * glide(q)) * (1 + 0.3 * glide(next))})`;
+      if (i && q > 0 && q < 1) moving = { i, a };
     });
-    spark.style.visibility = tip ? "visible" : "hidden";
-    if (tip) { spark.setAttribute("cx", tip.x); spark.setAttribute("cy", tip.y); }
 
-    if (scrub) {
-      const previous = active === 0 ? WIDE : S.tour[active - 1].to || S.tour[active - 1].cam;
-      const stop = S.tour[active];
-      let view = mix(previous, stop ? stop.cam : WIDE, glide(clamp(local / (finale ? 0.6 : 0.4))));
-      if (stop && stop.to && local > 0.4) view = mix(stop.cam, stop.to, glide(clamp((local - 0.4) / 0.5)));
-      aim(view);
-    } else aim(WIDE);
+    // The white moulding around the doorway, like the arches in the room itself.
+    door.style.visibility = moving ? "visible" : "hidden";
+    if (moving) {
+      const { a } = moving, base = scenes[0];
+      door.style.width = a.w + "px"; door.style.height = a.h + "px";
+      door.style.transform = `translate(${base.offsetLeft + a.side}px, ${base.offsetTop + a.top}px)`;
+      door.style.borderRadius = `${a.radius}px ${a.radius}px 0 0`;
+      door.style.opacity = Math.min(1, openness[moving.i] * 10, (1 - openness[moving.i]) * 5);
+      door.dataset.to = moving.i;
+    }
 
-    room.classList.toggle("finale", finale || !scrub);
+    const active = openness.reduce((last, q, i) => (q > 0.55 ? i : last), 0);
     if (active !== current) {
       current = active;
-      items.forEach((li, i) => li.classList.toggle("on", i === active));
+      rooms.forEach((li, i) => li.classList.toggle("on", i === active));
       $$("#stops button").forEach((b, i) => { b.classList.toggle("done", i <= active); b.setAttribute("aria-current", i === active); });
     }
   }
-  const queue = () => { if (!queued) { queued = true; requestAnimationFrame(drawTour); } };
+  const queue = () => { if (!queued) { queued = true; requestAnimationFrame(drawWalk); } };
 
-  // The bars under the caption jump straight to a stop.
-  $("#stops").append(...items.map((_, i) => {
+  // Jump to a photo: tap a bar, or tap the doorway to step through it.
+  function visit(i) {
+    const travel = walk.offsetHeight - $(".pin", walk).offsetHeight;
+    scrollTo({ top: walk.offsetTop - 64 + (Math.min(units, i + 0.2) / units) * travel, behavior: "smooth" });
+  }
+  $("#stops").append(...rooms.map((_, i) => {
     const b = el("button", { type: "button" });
-    b.onclick = () => {
-      const travel = trace.offsetHeight - $(".pin").offsetHeight;
-      scrollTo({ top: trace.offsetTop - 64 + ((i + 0.92) / units) * travel, behavior: "smooth" });
-    };
+    b.onclick = () => visit(i);
     return b;
   }));
+  door.onclick = () => visit(+door.dataset.to);
 
   function setScrub() {
-    // Short landscape screens and reduced motion get the finished drawing and a plain list.
-    trace.classList.toggle("scrub", !reduced.matches && innerHeight > 520);
+    // Short landscape screens and reduced motion get the five photos side by side instead.
+    const on = !reduced.matches && innerHeight > 520;
+    walk.classList.toggle("scrub", on);
+    if (!on) [...scenes, ...photos].forEach(n => { n.style.clipPath = n.style.transform = n.style.visibility = ""; });
+    photos.forEach(p => { if (on) p.loading = "eager"; });
     current = -1;
     queue();
   }
   addEventListener("scroll", queue, { passive: true });
   reduced.addEventListener("change", setScrub);
-  if ("ResizeObserver" in window) new ResizeObserver(queue).observe(room);
+  if ("ResizeObserver" in window) new ResizeObserver(queue).observe(walk);
 
   /* ---------- Gallery ---------- */
   const strip = $("#strip"), light = $("#light"), tour = $(".tour", strip);
@@ -344,7 +320,7 @@
     $$("[data-i18n-ph]").forEach(n => { n.placeholder = t(n.dataset.i18nPh); });
     $$(".langs button").forEach(b => b.setAttribute("aria-pressed", +b.dataset.lang === i));
     drawSign(); renderOccasions(); renderGallery(); renderPlans(); renderAddons(); renderLede(); renderDays(); renderParty(); showStep(state.step);
-    $$("#stops button").forEach((b, i) => b.setAttribute("aria-label", $("h3", items[i]).textContent));
+    $$("#stops button").forEach((b, i) => b.setAttribute("aria-label", $("h3", rooms[i]).textContent));
     queue();
   }
   $$(".langs button").forEach(b => { b.onclick = () => applyLang(+b.dataset.lang); });

@@ -11,6 +11,7 @@
   <meta property="og:title" content="Olympia Celebration · Your name in lights">
   <meta property="og:description" content="Private party room in Pandesara, Surat. Packages from ₹1,299.">
   <meta property="og:image" content="https://olympiacelebration.vercel.app/images/og.jpg">
+  <meta name="author" content="Wacko Studios">
   <link rel="icon" href="images/icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -21,6 +22,7 @@
 <body>
 <header class="top">
   <a href="#sign" class="brand"><img src="images/logo.webp" alt="" width="36" height="36"><span>Olympia Celebration</span></a>
+  <a class="by-wacko" href="https://wackostudios.in" target="_blank" rel="noopener"><span>by</span><img src="images/wacko-icon.svg" alt="" width="22" height="22"><b>Wacko Studios</b></a>
   <div class="top-right">
     <div class="langs js-only" role="group" aria-label="Language">
       <button type="button" data-lang="0" aria-pressed="true">EN</button>
@@ -53,31 +55,47 @@
     </div>
     <a class="btn btn-lg" href="#booking" data-i18n="cta">Book this celebration</a>
     <p class="hint" data-i18n="hero_hint">Decoration, cake, sound and projector. From ₹1,299.</p>
+    <a class="wacko-pill" href="https://wackostudios.in" target="_blank" rel="noopener"><img src="images/wacko-icon.svg" alt="" width="26" height="26"><span>Website crafted by <b>Wacko Studios</b></span></a>
   </section>
 
-  <!-- 2 · The room, traced in neon -->
-  <section id="tour" class="trace" aria-labelledby="traceTitle">
+  <!-- 2 · Walk through the room: each corner opens through an arch-shaped doorway -->
+  <section id="walk" class="walk" aria-labelledby="walkTitle">
     <div class="pin">
-      <div class="room" id="room">
-        <div class="world" id="world">
-          <img src="images/flower-ceiling.webp" alt="The party room: flower ceiling, umbrella niche, lounge sofa and balloon stage" width="1036" height="1844">
-          <svg id="traces" viewBox="0 0 1036 1844" aria-hidden="true"></svg>
-        </div>
-      </div>
-      <div class="story">
-        <h2 id="traceTitle" data-i18n="trace_t">The room, drawn in neon.</h2>
-        <ol class="spots">
-          <li><h3 data-i18n="s1_t">The umbrella niche</h3><p data-i18n="s1_p">A glowing arch with a flower umbrella. Sit under it for the photo.</p></li>
-          <li><h3 data-i18n="s2_t">A ceiling of flowers</h3><p data-i18n="s2_p">Hanging blooms, a mirror ball and a ring chandelier overhead.</p></li>
-          <li><h3 data-i18n="s3_t">Your lounge</h3><p data-i18n="s3_p">Sofa, candle table and full air conditioning, in a private room.</p></li>
-          <li><h3 data-i18n="s4_t">The cake stage</h3><p data-i18n="s4_p">Balloon arch and neon backdrop where the cake gets cut.</p></li>
-          <li><h3 data-i18n="s5_t">All yours.</h3><p data-i18n="s5_p">Add the projector and sound system, and the party is ready.</p></li>
-        </ol>
-        <div class="stops js-only" id="stops"></div>
-        <p class="hint scroll-hint js-only" data-i18n="trace_hint">Scroll, and the neon shows you around.</p>
+      <h2 id="walkTitle" data-i18n="walk_t">Step inside.</h2>
+      <ol class="rooms">
+        <li>
+          <div class="scene"><img src="images/umbrella-lounge.webp" alt="The flower umbrella niche behind the lounge sofa" width="1036" height="1844" style="object-position:50% 45%"></div>
+          <div class="cap"><h3 data-i18n="s1_t">The umbrella niche</h3><p data-i18n="s1_p">A glowing arch with a flower umbrella. Sit under it for the photo.</p></div>
+        </li>
+        <li>
+          <div class="scene"><img src="images/flower-ceiling.webp" alt="Flowers hanging from the ceiling with a mirror ball and ring chandelier" width="1036" height="1844" style="object-position:50% 0%"></div>
+          <div class="cap"><h3 data-i18n="s2_t">A ceiling of flowers</h3><p data-i18n="s2_p">Hanging blooms, a mirror ball and a ring chandelier overhead.</p></div>
+        </li>
+        <li>
+          <div class="scene"><img src="images/lounge.webp" alt="Sofa and candle table in the party room" width="1036" height="1844" style="object-position:50% 70%"></div>
+          <div class="cap"><h3 data-i18n="s3_t">Your lounge</h3><p data-i18n="s3_p">Sofa, candle table and full air conditioning, in a private room.</p></div>
+        </li>
+        <li>
+          <div class="scene"><img src="images/birthday-stage.webp" alt="Balloon arch and cake stand on the stage" width="1036" height="1844" style="object-position:50% 50%"></div>
+          <div class="cap"><h3 data-i18n="s4_t">The cake stage</h3><p data-i18n="s4_p">Balloon arch and neon backdrop where the cake gets cut.</p></div>
+        </li>
+        <li>
+          <div class="scene"><img src="images/movie-night.webp" alt="The projector screen glowing with the room lights off" width="900" height="1600" style="object-position:50% 45%"></div>
+          <div class="cap"><h3 data-i18n="s5_t">All yours.</h3><p data-i18n="s5_p">Add the projector and sound system, and the party is ready.</p></div>
+        </li>
+      </ol>
+      <button type="button" class="door js-only" id="door" tabindex="-1" aria-hidden="true"></button>
+      <div class="walk-nav js-only">
+        <div class="stops" id="stops"></div>
+        <p class="hint" data-i18n="walk_hint">Scroll to walk through the room.</p>
       </div>
     </div>
   </section>
+
+  <!-- Wacko Studios ribbon (the second set is only there so the loop has no gap) -->
+  <a class="ribbon" href="https://wackostudios.in" target="_blank" rel="noopener" aria-label="Designed and built by Wacko Studios">
+    <div class="ribbon-track" aria-hidden="true"><div class="ribbon-set"><span><img src="images/wacko-icon.svg" alt="" width="30" height="30">Designed &amp; built by Wacko Studios</span><span><img src="images/wacko-icon.svg" alt="" width="30" height="30">Designed &amp; built by Wacko Studios</span><span><img src="images/wacko-icon.svg" alt="" width="30" height="30">Designed &amp; built by Wacko Studios</span><span><img src="images/wacko-icon.svg" alt="" width="30" height="30">Designed &amp; built by Wacko Studios</span><span><img src="images/wacko-icon.svg" alt="" width="30" height="30">Designed &amp; built by Wacko Studios</span><span><img src="images/wacko-icon.svg" alt="" width="30" height="30">Designed &amp; built by Wacko Studios</span><span><img src="images/wacko-icon.svg" alt="" width="30" height="30">Designed &amp; built by Wacko Studios</span><span><img src="images/wacko-icon.svg" alt="" width="30" height="30">Designed &amp; built by Wacko Studios</span></div><div class="ribbon-set"><span><img src="images/wacko-icon.svg" alt="" width="30" height="30">Designed &amp; built by Wacko Studios</span><span><img src="images/wacko-icon.svg" alt="" width="30" height="30">Designed &amp; built by Wacko Studios</span><span><img src="images/wacko-icon.svg" alt="" width="30" height="30">Designed &amp; built by Wacko Studios</span><span><img src="images/wacko-icon.svg" alt="" width="30" height="30">Designed &amp; built by Wacko Studios</span><span><img src="images/wacko-icon.svg" alt="" width="30" height="30">Designed &amp; built by Wacko Studios</span><span><img src="images/wacko-icon.svg" alt="" width="30" height="30">Designed &amp; built by Wacko Studios</span><span><img src="images/wacko-icon.svg" alt="" width="30" height="30">Designed &amp; built by Wacko Studios</span><span><img src="images/wacko-icon.svg" alt="" width="30" height="30">Designed &amp; built by Wacko Studios</span></div></div>
+  </a>
 
   <section class="corners" aria-labelledby="cornersTitle">
     <div class="corners-head">
@@ -176,6 +194,7 @@
       </div>
     </form>
     <p class="alt"><span data-i18n="or_call">Prefer to talk?</span> <a data-link="call" href="tel:+919633157651">+91 96331 57651</a></p>
+    <p class="powered"><a href="https://wackostudios.in" target="_blank" rel="noopener"><img src="images/wacko-icon.svg" alt="" width="20" height="20">Booking page by Wacko Studios</a></p>
   </section>
 
   <!-- 5 · See you there -->
@@ -203,9 +222,25 @@
       <iframe id="map" title="Map showing Olympia Celebration" loading="lazy" src="https://maps.google.com/maps?q=21.1500193,72.8222372&z=17&output=embed"></iframe>
     </div>
   </section>
+
+  <section class="studio" aria-labelledby="studioTitle">
+    <a class="studio-logo" href="https://wackostudios.in" target="_blank" rel="noopener"><img src="images/wacko-logo.svg" alt="Wacko Studios" width="1215" height="973" loading="lazy"></a>
+    <div>
+      <h2 id="studioTitle" data-i18n="wk_t">Like this website?</h2>
+      <p data-i18n="wk_p">Wacko Studios made it. Content, campaigns, branding and code under one roof.</p>
+      <div class="actions">
+        <a class="btn btn-wacko" href="https://wackostudios.in" target="_blank" rel="noopener" data-i18n="wk_site">Visit wackostudios.in</a>
+        <a class="btn btn-ghost btn-wacko-ghost" href="https://www.instagram.com/wackostudios.in/" target="_blank" rel="noopener">@wackostudios.in</a>
+      </div>
+    </div>
+  </section>
 </main>
 
-<footer><p data-i18n="foot">Sample website. Details were collected from public Google Maps and Instagram listings and should be confirmed by the business.</p></footer>
+<footer>
+  <a class="foot-logo" href="https://wackostudios.in" target="_blank" rel="noopener"><img src="images/wacko-logo-light.svg" alt="Wacko Studios" width="1215" height="973" loading="lazy"></a>
+  <p class="made"><a href="https://wackostudios.in" target="_blank" rel="noopener">Made with <span class="heart" role="img" aria-label="love">♥&#xFE0E;</span> by <b>Wacko Studios</b></a></p>
+  <p data-i18n="foot">Sample website. Details were collected from public Google Maps and Instagram listings and should be confirmed by the business.</p>
+</footer>
 
 <dialog id="light"><button type="button" aria-label="Close">×</button><img alt=""><p></p></dialog>
 

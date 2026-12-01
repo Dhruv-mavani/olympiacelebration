@@ -29,6 +29,7 @@ html:not(.js) .js-only { display: none; }
 
 .btn { display: inline-block; border: 1.5px solid var(--neon); border-radius: 99px; background: var(--neon); color: #12070c; font: 800 .9rem var(--text); padding: 12px 24px; text-decoration: none; text-align: center; cursor: pointer; box-shadow: 0 0 22px color-mix(in srgb, var(--neon) 45%, transparent); transition: transform .25s var(--ease), box-shadow .25s var(--ease), background-color .4s, border-color .4s; }
 .btn:hover { transform: translateY(-2px); box-shadow: 0 0 36px color-mix(in srgb, var(--neon) 65%, transparent); }
+.btn[hidden] { display: none; }
 .btn-ghost { background: transparent; color: var(--cream); box-shadow: none; }
 .btn-sm { padding: 7px 18px; font-size: .8rem; }
 .btn-lg { padding: 15px 34px; font-size: 1rem; }
@@ -68,41 +69,35 @@ input:focus { border-color: var(--neon); }
 .switch[aria-pressed="true"]::before { background: var(--neon); box-shadow: 0 0 10px 2px var(--neon); }
 .hint { font-size: .82rem; margin: 12px 0 0; }
 
-/* 2 · The room, traced in neon */
-.trace { position: relative; background: #050908; }
-.pin { max-width: 1180px; margin: 0 auto; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: clamp(30px, 6vw, 90px); align-items: center; justify-content: center; padding: 80px 24px; }
-.room { position: relative; height: min(calc(100svh - 110px), 880px); aspect-ratio: 1036 / 1844; overflow: hidden; border-radius: 26px; background: #050908; box-shadow: 0 0 0 1.5px var(--line), 0 0 70px color-mix(in srgb, var(--neon) 18%, transparent); }
-.world { position: absolute; top: 0; left: 0; width: 1036px; height: 1844px; transform-origin: 0 0; }
-html:not(.js) .world { position: static; width: 100%; height: 100%; }
-.world img { width: 100%; height: 100%; max-width: none; object-fit: cover; }
-/* One even evening tone over the whole photo, so the tubes read against the pale walls. */
-.js .world img { opacity: .66; transition: opacity .75s; }
-.js .finale .world img { opacity: .78; }
-#traces { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.corner { transition: opacity .5s; }
-.corner.past { opacity: .5; }
-.corner path { fill: none; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1 2; }
-.corner .halo { stroke: var(--neon); stroke-width: calc(var(--u, 1px) * 15); opacity: .24; }
-.corner .gas { stroke: var(--neon); stroke-width: calc(var(--u, 1px) * 6); }
-.corner .core { stroke: #fffaf4; stroke-width: calc(var(--u, 1px) * 2); }
-.spark { fill: #fff; filter: drop-shadow(0 0 6px #fff) drop-shadow(0 0 14px var(--neon)); }
-.finale .corner { animation: strike .75s linear; }
-@keyframes strike { 0%, 24%, 44% { opacity: .15; } 12%, 34%, 60%, 100% { opacity: 1; } }
-.spots { list-style: none; margin: 0; padding: 0; }
-.spots li { margin-bottom: 22px; }
-.spots p { margin: 0; max-width: 30em; }
-.js .trace.scrub { height: 560vh; }
-.js .scrub .pin { position: sticky; top: 64px; height: calc(100svh - 64px); padding-top: 18px; padding-bottom: 18px; }
-.js .scrub .room { height: min(calc(100svh - 100px), 880px); }
-.js .scrub .spots { display: grid; }
-.js .scrub .spots li { grid-area: 1 / 1; margin: 0; opacity: 0; visibility: hidden; transform: translateY(24px); transition: opacity .375s, transform .75s var(--ease), visibility .375s; }
-.js .scrub .spots li.on { opacity: 1; visibility: visible; transform: none; }
-.js .scrub .spots h3 { font-size: clamp(1.6rem, 3.4vw, 2.7rem); color: var(--cream); text-shadow: 0 0 18px color-mix(in srgb, var(--neon) 80%, transparent); }
+/* 2 · Walk through the room. Without scrubbing (no JS, reduced motion) it is a row of arched photos. */
+.walk { position: relative; background: #050908; }
+.walk h2 { text-align: center; }
+.walk .pin { max-width: 1180px; margin: 0 auto; padding: 80px 24px; }
+.rooms { list-style: none; margin: 30px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 24px 16px; }
+.scene { aspect-ratio: 10 / 16; overflow: hidden; border-radius: 999px 999px 18px 18px; background: var(--panel); }
+.scene img { width: 100%; height: 100%; object-fit: cover; }
+.cap { text-align: center; padding-top: 14px; }
+.cap h3 { margin-bottom: 4px; }
+.cap p { margin: 0 auto; max-width: 30em; font-size: .9rem; }
+.walk:not(.scrub) .door, .walk:not(.scrub) .walk-nav { display: none; }
+
+/* Scrubbing: every photo sits in the same arched frame, and the captions share one spot beside it. */
+.js .walk.scrub { height: 520vh; }
+.js .scrub .pin { position: sticky; top: 64px; height: calc(100svh - 64px); overflow: hidden; padding-top: 18px; padding-bottom: 18px; display: grid; grid-template-columns: auto minmax(0, 440px); grid-template-rows: minmax(0, 1fr) auto auto auto minmax(0, 1fr); column-gap: clamp(30px, 6vw, 90px); justify-content: center; }
+.js .scrub .rooms, .js .scrub .rooms li { display: contents; }
+.js .scrub .scene { position: relative; grid-area: 1 / 1 / -1 / 2; align-self: center; height: min(calc(100svh - 100px), 880px); aspect-ratio: 10 / 16; border-radius: 0; background: #000; }
+.js .scrub .scene img { transform-origin: 50% 65%; will-change: transform; }
+.js .scrub h2 { grid-area: 2 / 2; text-align: left; align-self: end; }
+.js .scrub .cap { grid-area: 3 / 2; text-align: left; padding: 0; opacity: 0; visibility: hidden; transform: translateY(24px); transition: opacity .375s, transform .75s var(--ease), visibility .375s; }
+.js .scrub .on .cap { opacity: 1; visibility: visible; transform: none; }
+.js .scrub .cap h3 { font-size: clamp(1.6rem, 3vw, 2.5rem); margin-bottom: .4em; text-shadow: 0 0 18px color-mix(in srgb, var(--neon) 80%, transparent); }
+.js .scrub .cap p { margin: 0; font-size: 1rem; }
+.js .scrub .walk-nav { grid-area: 4 / 2; }
+.door { position: absolute; top: 0; left: 0; z-index: 2; padding: 0; background: transparent; border: 7px solid #f6efe2; border-bottom: 0; box-shadow: 0 0 22px 4px #ffd99a99, inset 0 0 22px 4px #ffd99a80, 0 18px 50px #0008; cursor: pointer; visibility: hidden; }
 .stops { display: flex; gap: 6px; margin-top: 18px; }
 .stops button { width: 42px; height: 28px; padding: 0; border: 0; background: none; cursor: pointer; }
-.stops button::before { content: ""; display: block; height: 4px; border-radius: 4px; background: #ffffff26; transition: background-color .3s, box-shadow .3s; }
+.stops button::before { content: ""; display: block; height: 4px; border-radius: 4px; background: #ffffff40; transition: background-color .3s, box-shadow .3s; }
 .stops button.done::before { background: var(--neon); box-shadow: 0 0 10px var(--neon); }
-.trace:not(.scrub) .scroll-hint, .trace:not(.scrub) .stops { display: none; }
 
 .corners { padding: 90px 0 40px; }
 .corners-head { display: flex; justify-content: space-between; align-items: end; gap: 16px; padding: 0 clamp(18px, 5vw, 70px); }
@@ -204,6 +199,44 @@ address { font-style: normal; color: var(--soft); }
 #map { width: 100%; height: 420px; border: 0; border-radius: 28px; filter: invert(.92) hue-rotate(180deg) saturate(.7); }
 footer { padding: 26px 20px 40px; border-top: 1px solid var(--line); text-align: center; font-size: .78rem; }
 
+/* Wacko Studios branding (orange and navy are the studio's own logo colours) */
+:root { --wacko: #e77249; --wacko-navy: #113462; }
+.by-wacko { display: flex; align-items: center; gap: 6px; margin-right: auto; padding: 4px 12px 4px 10px; border-left: 1px solid var(--line); text-decoration: none; font-size: .74rem; color: var(--soft); white-space: nowrap; }
+.by-wacko img { border-radius: 6px; }
+.by-wacko b { color: var(--cream); }
+.by-wacko:hover b { color: var(--wacko); }
+.wacko-pill { display: inline-flex; align-items: center; gap: 10px; margin-top: 22px; padding: 7px 18px 7px 8px; border: 1.5px solid #e7724980; border-radius: 99px; background: #e7724914; text-decoration: none; font-size: .82rem; transition: border-color .25s, background-color .25s; }
+.wacko-pill:hover { border-color: var(--wacko); background: #e7724930; }
+.wacko-pill img { border-radius: 50%; }
+.ribbon { display: block; overflow: hidden; background: var(--wacko); color: var(--wacko-navy); text-decoration: none; }
+.ribbon-track { display: flex; width: max-content; animation: ribbon 56s linear infinite; }
+.ribbon:hover .ribbon-track, .ribbon:focus-visible .ribbon-track { animation-play-state: paused; }
+.ribbon:focus-visible { outline-offset: -4px; }
+.ribbon-set { display: flex; }
+.ribbon-set span { display: flex; align-items: center; gap: 12px; padding: 14px 28px; font: 800 1.05rem var(--text); white-space: nowrap; }
+.ribbon-set img { border-radius: 8px; }
+@keyframes ribbon { to { transform: translateX(-50%); } }
+.powered { margin: 6px 0 0; }
+.powered a { display: inline-flex; align-items: center; gap: 8px; font-size: .8rem; color: var(--soft); text-decoration: none; }
+.powered img { border-radius: 5px; }
+.powered a:hover { color: var(--wacko); }
+.studio { display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); gap: clamp(24px, 5vw, 56px); align-items: center; max-width: 1000px; margin: 20px auto 70px; padding: clamp(22px, 4vw, 44px); background: #f6f4f0; border-radius: 28px; }
+.studio h2 { color: var(--wacko-navy); font: 800 clamp(1.7rem, 3.6vw, 2.6rem)/1.15 var(--text); }
+.studio p { color: var(--wacko-navy); }
+.studio-logo img { width: 100%; height: auto; }
+.btn-wacko { background: var(--wacko); border-color: var(--wacko); color: var(--wacko-navy); box-shadow: none; }
+.btn-wacko:hover { box-shadow: 0 8px 22px #e7724966; }
+.btn-wacko-ghost { color: var(--wacko-navy); border-color: var(--wacko-navy); }
+.btn-wacko-ghost:hover { box-shadow: none; }
+.studio :focus-visible { outline-color: var(--wacko-navy); }
+.foot-logo { display: block; width: 130px; margin: 0 auto 14px; }
+.foot-logo img { width: 100%; height: auto; }
+.made { font-size: 1.05rem; margin-bottom: 14px; }
+.made a { text-decoration: none; }
+.made b { color: var(--wacko); }
+.heart { display: inline-block; color: var(--wacko); font-size: 1.25em; line-height: 1; animation: beat 1.5s ease-in-out infinite; }
+@keyframes beat { 0%, 40%, 100% { transform: scale(1); } 15% { transform: scale(1.25); } }
+
 dialog { border: 0; padding: 0; background: transparent; max-width: 94vw; max-height: 96vh; text-align: center; color: var(--cream); }
 dialog::backdrop { background: #030605f2; }
 dialog img { max-height: 80vh; margin: 0 auto; border-radius: 16px; }
@@ -211,16 +244,21 @@ dialog button { display: block; margin-left: auto; border: 0; background: none; 
 
 @media (max-width: 820px) {
   .brand span { display: none; }
+  .studio { grid-template-columns: minmax(0, 1fr); margin-inline: 18px; text-align: center; }
+  .studio-logo { width: min(240px, 100%); margin: 0 auto; }
+  .studio .actions { justify-content: center; }
   .plan-grid, .visit-grid { grid-template-columns: minmax(0, 1fr); }
   .arrows { display: none; }
-  .pin { grid-template-columns: minmax(0, 1fr); justify-items: center; }
-  .room { height: auto; width: min(100%, 440px); }
-  /* Pinned on phones: photo on top, one caption underneath, so no spot is covered. */
-  .js .scrub .pin { grid-template-rows: minmax(0, 1fr) 176px; gap: 12px; padding: 10px 12px; }
-  .js .scrub .room { width: 100%; height: 100%; aspect-ratio: auto; }
-  .js .scrub .story { align-self: start; width: 100%; text-align: center; }
-  .js .scrub .story h2, .js .scrub .scroll-hint { display: none; }
-  .stops { justify-content: center; margin-top: 6px; }
+  /* Phones: the walk is full screen, with the caption laid over a fixed shade at the bottom. */
+  .js .scrub .pin { display: block; padding: 0; }
+  .js .scrub .scene { position: absolute; inset: 0; width: 100%; height: 100%; aspect-ratio: auto; }
+  .js .scrub .pin::after { content: ""; position: absolute; inset: 45% 0 0; z-index: 3; background: linear-gradient(#05090800, #050908d9 52%, #050908f5); pointer-events: none; }
+  .js .scrub h2 { display: none; }
+  .js .scrub .cap { position: absolute; z-index: 4; left: 0; right: 0; bottom: 56px; padding: 0 22px; text-align: center; }
+  .js .scrub .cap p { color: var(--cream); }
+  .js .scrub .walk-nav { position: absolute; z-index: 4; left: 0; right: 0; bottom: 14px; }
+  .js .scrub .walk-nav .hint { display: none; }
+  .stops { justify-content: center; margin-top: 0; }
 }
 @media (max-width: 560px) {
   .days { grid-template-columns: repeat(4, 1fr); }
@@ -229,6 +267,7 @@ dialog button { display: block; margin-left: auto; border: 0; background: none; 
   .wall { min-height: 190px; }
   .stage .switch { padding: 8px 12px; font-size: .8rem; }
 }
+@media (max-width: 520px) { .by-wacko b { display: none; } .by-wacko { padding-inline: 8px 0; } }
 @media (max-width: 360px) { .btn-sm { display: none; } }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }

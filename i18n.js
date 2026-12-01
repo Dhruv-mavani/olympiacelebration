@@ -11,8 +11,8 @@ window.I18N = {
   o_birthday: ["Birthday", "Birthday", "બર્થડે"], o_anniversary: ["Anniversary", "Anniversary", "એનિવર્સરી"], o_proposal: ["Proposal", "Proposal", "પ્રપોઝલ"],
   o_surprise: ["Surprise", "Surprise", "સરપ્રાઇઝ"], o_kitty: ["Kitty party", "Kitty party", "કિટી પાર્ટી"], o_other: ["Something else", "Kuch aur", "બીજું કંઈ"],
 
-  trace_t: ["The room, drawn in neon.", "Poora room, neon mein.", "આખો રૂમ, નિયોનમાં."],
-  trace_hint: ["Scroll, and the neon shows you around.", "Scroll karo, neon aapko room dikhayega.", "સ્ક્રોલ કરો, નિયોન તમને રૂમ બતાવશે."],
+  walk_t: ["Step inside.", "Andar aaiye.", "અંદર પધારો."],
+  walk_hint: ["Scroll to walk through the room.", "Room ghoomne ke liye scroll karo.", "રૂમમાં ફરવા માટે સ્ક્રોલ કરો."],
   s1_t: ["The umbrella niche", "Umbrella niche", "છત્રીવાળી કમાન"], s1_p: ["A glowing arch with a flower umbrella. Sit under it for the photo.", "Glowing arch aur phoolon wali umbrella. Photo yahin lo.", "ફૂલોની છત્રીવાળી ઝળહળતી કમાન. ફોટો અહીં પાડો."],
   s2_t: ["A ceiling of flowers", "Phoolon wali ceiling", "ફૂલોવાળી છત"], s2_p: ["Hanging blooms, a mirror ball and a ring chandelier overhead.", "Latakte phool, mirror ball aur ring chandelier.", "લટકતાં ફૂલો, મિરર બોલ અને રિંગ ઝુમ્મર."],
   s3_t: ["Your lounge", "Aapka lounge", "તમારું લાઉન્જ"], s3_p: ["Sofa, candle table and full air conditioning, in a private room.", "Sofa, candle table aur full AC, private room mein.", "પ્રાઇવેટ રૂમમાં સોફા, કેન્ડલ ટેબલ અને ફુલ AC."],
@@ -68,5 +68,8 @@ window.I18N = {
   k_parking: ["Free parking listed", "Free parking listed hai", "ફ્રી પાર્કિંગ"], k_pay: ["Google Pay and NFC payments", "Google Pay aur NFC payment", "Google Pay અને NFC પેમેન્ટ"],
   k_wc: ["Restroom available", "Restroom available", "રેસ્ટરૂમ ઉપલબ્ધ"], k_rating: ["5.0 on Google (2 reviews, Nov 2026)", "Google par 5.0 (2 reviews, Nov 2026)", "Google પર 5.0 (2 રિવ્યૂ, નવે. 2026)"],
   directions: ["Get directions", "Directions lo", "રસ્તો જુઓ"],
+  wk_t: ["Like this website?", "Yeh website pasand aayi?", "આ વેબસાઇટ ગમી?"],
+  wk_p: ["Wacko Studios made it. Content, campaigns, branding and code under one roof.", "Ise Wacko Studios ne banaya hai. Content, campaigns, branding aur code, ek hi jagah.", "તે Wacko Studios એ બનાવી છે. કન્ટેન્ટ, કેમ્પેઇન, બ્રાન્ડિંગ અને કોડ, એક જ જગ્યાએ."],
+  wk_site: ["Visit wackostudios.in", "wackostudios.in dekho", "wackostudios.in જુઓ"],
   foot: ["Sample website. Details were collected from public Google Maps and Instagram listings and should be confirmed by the business.", "Sample website. Details public Google Maps aur Instagram se li gayi hain; business se confirm karein.", "નમૂના વેબસાઇટ. વિગતો જાહેર Google Maps અને Instagram પરથી લીધી છે; વ્યવસાય સાથે કન્ફર્મ કરવી."]
 };
