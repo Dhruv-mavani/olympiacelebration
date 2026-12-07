@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Change photos · Olympia Celebration</title>
+  <link rel="icon" href="/images/icon.png">
+  <link rel="stylesheet" href="/admin/admin.css">
+</head>
+<body>
+<header>
+  <img src="/images/logo.webp" alt="" width="40" height="40">
+  <h1>Change photos</h1>
+  <button type="button" id="signout" class="plain" hidden>Sign out</button>
+</header>
+
+<main>
+  <p id="loading">Loading…</p>
+  <noscript><p>Please turn on JavaScript to use this page.</p></noscript>
+
+  <form id="login" hidden>
+    <label for="password">Password</label>
+    <input type="password" id="password" autocomplete="current-password" required>
+    <label class="show"><input type="checkbox" id="show"> Show password</label>
+    <button type="submit">Sign in</button>
+    <p class="error" id="loginError" role="alert"></p>
+  </form>
+
+  <div id="panel" hidden>
+    <p class="help">Tap <b>Change photo</b> and pick a picture from your phone. It saves by itself and shows on the website in a few minutes. Upright (tall) photos look best.</p>
+
+    <section>
+      <h2>Step inside tour</h2>
+      <div class="grid" id="tour"></div>
+    </section>
+
+    <section>
+      <h2>More corners gallery</h2>
+      <div class="grid" id="gallery"></div>
+      <div class="row">
+        <label class="button">+ Add a photo<input type="file" id="add" accept="image/*" hidden></label>
+        <button type="button" id="restore" class="plain">Bring back the original gallery</button>
+      </div>
+    </section>
+
+    <p class="help"><a href="/" target="_blank" rel="noopener">Open the website ↗</a></p>
+  </div>
+</main>
+
+<div id="status" role="status" aria-live="polite"></div>
+
+<script src="/data.js"></script>
+<script src="/i18n.js"></script>
+<script src="/admin/admin.js"></script>
+</body>
+</html>

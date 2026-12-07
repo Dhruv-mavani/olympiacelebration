@@ -17,7 +17,10 @@ Design: "your name in neon". The visitor's name and occasion light up on the ope
 
 Prices also appear in `index.html` (fallback text and meta description) and `hero_hint` in `i18n.js`, so update those too.
 
-**Run locally:** `python3 -m http.server 4173`, then open http://localhost:4173
+**Owner photo page:** `/admin` lets the owner change photos without code or deploys. Photos are stored in the Vercel Blob store `olympia-photos`; the code is in `admin/` and `api/`.
+Set or change the password with `vercel env add ADMIN_PASSWORD production` (at least 8 characters; remove the old one first with `vercel env rm`), then redeploy once.
+
+**Run locally:** `npm install`, then `vercel dev`. (A plain static server also works, but without `/admin`. Do not use one that serves `.env.local` to your network.)
 
 **Deploy:** `vercel deploy --prod`
 

@@ -174,10 +174,12 @@
 
   /* ---------- Gallery ---------- */
   const strip = $("#strip"), light = $("#light"), tour = $(".tour", strip);
+  let ownerGallery = null; // the owner's gallery, once loaded
   function renderGallery() {
-    strip.replaceChildren(tour, ...S.gallery.map(g => {
-      const b = el("button", { type: "button", className: "shot" }, el("img", { src: g.src, alt: "", loading: "lazy" }), el("span", { textContent: t(g.key) }));
-      b.onclick = () => { $("img", light).src = g.src; $("img", light).alt = t(g.key); $("p", light).textContent = t(g.key); light.showModal(); };
+    strip.replaceChildren(tour, ...(ownerGallery || S.gallery).map(g => {
+      const name = g.title || t(g.key);
+      const b = el("button", { type: "button", className: "shot" }, el("img", { src: g.src, alt: "", loading: "lazy" }), el("span", { textContent: name }));
+      b.onclick = () => { $("img", light).src = g.src; $("img", light).alt = name; $("p", light).textContent = name; light.showModal(); };
       return b;
     }));
   }
@@ -185,6 +187,18 @@
   $("#left").onclick = () => slide(-1);
   $("#right").onclick = () => slide(1);
   light.addEventListener("click", e => { if (e.target.tagName !== "IMG") light.close(); });
+
+  /* ---------- Photos the owner changed on /admin ---------- */
+  // If this fails for any reason, the photos built into the site stay in place.
+  fetch("/api/photos").then(r => r.ok ? r.json() : Promise.reject()).then(list => {
+    $$("img[data-slot]").forEach(img => {
+      const src = list.slots?.[img.dataset.slot], original = img.getAttribute("src");
+      if (!src) return;
+      img.onerror = () => { img.onerror = null; img.src = original; };
+      img.src = src;
+    });
+    if (Array.isArray(list.gallery)) { ownerGallery = list.gallery; renderGallery(); }
+  }).catch(() => {});
 
   /* ---------- Google reviews carousel ---------- */
   const track = $("#revTrack"), slides = [...track.children], dots = $("#revDots");
