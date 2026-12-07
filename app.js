@@ -198,7 +198,32 @@
       img.src = src;
     });
     if (Array.isArray(list.gallery)) { ownerGallery = list.gallery; renderGallery(); }
-  }).catch(() => {});
+  }).catch(() => {}).finally(() => {
+    const spot = new URLSearchParams(location.search).get("spot");
+    if (spot) setTimeout(() => showSpot(spot), 400);
+  });
+
+  /* ---------- "Show me on website" from /admin: /?spot=walk-3, tour-card or gallery-4 ---------- */
+  function showSpot(spot) {
+    const [, kind, n] = spot.match(/^(walk|gallery)-(\d+)$/) || [];
+    let target;
+    if (kind === "walk" && rooms[n - 1]) {
+      target = scenes[n - 1];
+      if (walk.classList.contains("scrub")) {
+        const travel = walk.offsetHeight - $(".pin", walk).offsetHeight;
+        scrollTo({ top: walk.offsetTop - 64 + (Math.min(units, n - 1 + 0.15) / units) * travel, behavior: "instant" });
+      } else target.scrollIntoView({ behavior: "instant", block: "center" });
+    } else {
+      target = spot === "tour-card" ? tour : kind === "gallery" ? strip.children[+n + 1] : null;
+      if (!target) return;
+      strip.scrollIntoView({ behavior: "instant", block: "center" });
+      strip.scrollTo({ left: target.offsetLeft - strip.offsetLeft - (strip.clientWidth - target.offsetWidth) / 2, behavior: "instant" });
+    }
+    target.classList.add("marked");
+    const note = el("div", { className: "spot-note", role: "status" }, el("span", { textContent: "This is the photo you picked" }),
+      el("button", { type: "button", textContent: "OK", onclick: () => { note.remove(); target.classList.remove("marked"); } }));
+    document.body.append(note);
+  }
 
   /* ---------- Google reviews carousel ---------- */
   const track = $("#revTrack"), slides = [...track.children], dots = $("#revDots");

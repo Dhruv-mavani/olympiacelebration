@@ -3,13 +3,13 @@
   const $ = s => document.querySelector(s);
   const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
 
+  // [slot, name, original photo, words shown next to it on the website]
   const TOUR = [
-    ["walk-1", T.s1_t[0], "images/umbrella-lounge.webp"],
-    ["walk-2", T.s2_t[0], "images/flower-ceiling.webp"],
-    ["walk-3", T.s3_t[0], "images/lounge.webp"],
-    ["walk-4", T.s4_t[0], "images/birthday-stage.webp"],
-    ["walk-5", "Projector (last stop)", "images/movie-night.webp"],
-    ["tour-card", "Instagram video cover", "images/storefront.webp"]
+    ["walk-1", T.s1_t[0], "images/umbrella-lounge.webp", T.s1_p[0]],
+    ["walk-2", T.s2_t[0], "images/flower-ceiling.webp", T.s2_p[0]],
+    ["walk-3", T.s3_t[0], "images/lounge.webp", T.s3_p[0]],
+    ["walk-4", T.s4_t[0], "images/birthday-stage.webp", T.s4_p[0]],
+    ["walk-5", "Projector (“All yours”)", "images/movie-night.webp", T.s5_p[0]]
   ];
   const MESSAGES = {
     password: "That password is not correct.",
@@ -96,20 +96,41 @@
   }
   const button = (text, onclick, props = {}) => el("button", { type: "button", className: "plain", textContent: text, onclick, ...props });
 
+  const seeIt = spot => el("a", { className: "see", href: "/?spot=" + spot, target: "_blank", rel: "noopener", textContent: "Show me on website ↗" });
+  // One photo: its number and picture on the left, what it is in the middle, buttons underneath.
+  const row = (number, src, arch, info, actions) => el("li", { className: "card" },
+    el("div", { className: "thumb" + (arch ? " arch" : "") },
+      el("img", { src: address(src), alt: "", loading: "lazy" }), el("b", { textContent: number })),
+    el("div", { className: "info" }, ...info),
+    el("div", { className: "actions" }, ...actions));
+
   function render() {
-    $("#tour").replaceChildren(...TOUR.map(([id, name, original]) => {
+    $("#tour").replaceChildren(...TOUR.map(([id, name, original, words], i) => {
       const mine = list.slots[id];
-      const card = el("div", { className: "card" },
-        el("img", { src: address(mine || original), alt: name }),
+      const actions = [picker("Change photo", file => change((next, url) => { next.slots[id] = url; }, file))];
+      if (mine) actions.push(button("Use original", () => change(next => { delete next.slots[id]; })));
+      return row(i + 1, mine || original, true, [
         el("h3", { textContent: name }),
-        picker("Change photo", file => change((next, url) => { next.slots[id] = url; }, file)));
-      if (mine) card.append(button("Use original", () => change(next => { delete next.slots[id]; })));
-      return card;
+        el("p", { textContent: `Arch ${i + 1} of ${TOUR.length}. “${words}”` }),
+        seeIt(id)
+      ], actions);
     }));
 
     const items = gallery();
-    $("#gallery").replaceChildren(...items.map((g, i) => {
-      const name = el("input", { type: "text", value: titleOf(g), maxLength: 40, ariaLabel: "Photo name" });
+    $("#count").textContent = `${items.length + 1} photos`;
+
+    // The first card of the row is the Instagram video; only its cover picture can change.
+    const cover = list.slots["tour-card"];
+    const coverActions = [picker("Change photo", file => change((next, url) => { next.slots["tour-card"] = url; }, file))];
+    if (cover) coverActions.push(button("Use original", () => change(next => { delete next.slots["tour-card"]; })));
+    const first = row(1, cover || "images/storefront.webp", true, [
+      el("h3", { textContent: "Video cover (▶)" }),
+      el("p", { textContent: "Always first. Tapping it opens your Instagram video." }),
+      seeIt("tour-card")
+    ], coverActions);
+
+    $("#gallery").replaceChildren(first, ...items.map((g, i) => {
+      const name = el("input", { type: "text", value: titleOf(g), maxLength: 40 });
       name.onchange = () => change(editGallery(all => { all[i] = { src: all[i].src, title: name.value }; if (!name.value.trim()) all[i].key = g.key; }));
       const move = by => change(editGallery(all => { all.splice(i + by, 0, ...all.splice(i, 1)); }));
       // Removing needs a second tap, so one slip of the thumb cannot delete a photo.
@@ -118,14 +139,15 @@
         remove.dataset.sure = "1"; remove.textContent = "Tap again to remove";
         setTimeout(() => { delete remove.dataset.sure; remove.textContent = "Remove"; }, 4000);
       });
-      return el("div", { className: "card" },
-        el("img", { src: address(g.src), alt: titleOf(g), loading: "lazy" }),
-        name,
+      return row(i + 2, g.src, true, [
+        el("label", { className: "name" }, el("span", { textContent: "Name shown on this photo" }), name),
+        seeIt("gallery-" + i)
+      ], [
         picker("Change photo", file => change(editGallery((all, url) => { all[i] = { ...all[i], src: url }; }), file)),
-        el("div", { className: "pair" },
-          button("← Move", () => move(-1), { disabled: i === 0 }),
-          button("Move →", () => move(1), { disabled: i === items.length - 1 })),
-        remove);
+        button("◀ Move left", () => move(-1), { disabled: i === 0 }),
+        button("Move right ▶", () => move(1), { disabled: i === items.length - 1 }),
+        remove
+      ]);
     }));
     $("#restore").hidden = !list.gallery;
   }
@@ -135,10 +157,11 @@
     if (file) change(editGallery((all, url) => { all.push({ src: url, title: "New photo" }); }), file);
     e.target.value = "";
   };
+  $("#addLabel").onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); $("#add").click(); } };
   $("#restore").onclick = () => {
     const b = $("#restore");
-    if (b.dataset.sure) { delete b.dataset.sure; b.textContent = "Bring back the original gallery"; return change(next => { next.gallery = null; }); }
-    b.dataset.sure = "1"; b.textContent = "Tap again: your gallery changes will be lost";
+    if (b.dataset.sure) { delete b.dataset.sure; b.textContent = "Bring back the original row"; return change(next => { next.gallery = null; }); }
+    b.dataset.sure = "1"; b.textContent = "Tap again: your changes to this row will be lost";
   };
 
   async function open() {

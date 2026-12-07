@@ -237,6 +237,14 @@ footer { padding: 26px 20px 40px; border-top: 1px solid var(--line); text-align:
 .heart { display: inline-block; color: var(--wacko); font-size: 1.25em; line-height: 1; animation: beat 1.5s ease-in-out infinite; }
 @keyframes beat { 0%, 40%, 100% { transform: scale(1); } 15% { transform: scale(1.25); } }
 
+/* "Show me on website" marker, used by the owner's photo page */
+.marked { outline: 5px solid #ffd23f; outline-offset: -5px; }
+.scene.marked::after { content: ""; position: absolute; inset: 0; border: 6px solid #ffd23f; border-radius: inherit; }
+@media (min-width: 821px) { .js .scrub .scene.marked::after { border-radius: 999px 999px 0 0; } }
+.walk:not(.scrub) .scene { position: relative; }
+.spot-note { position: fixed; z-index: 40; left: 10px; right: 10px; top: 72px; width: fit-content; max-width: calc(100% - 20px); margin: 0 auto; display: flex; align-items: center; gap: 12px; padding: 8px 8px 8px 16px; border-radius: 99px; background: #ffd23f; color: #12070c; font-weight: 800; font-size: .9rem; }
+.spot-note button { border: 0; border-radius: 99px; padding: 8px 16px; background: #12070c; color: #fff; font-weight: 800; cursor: pointer; }
+
 dialog { border: 0; padding: 0; background: transparent; max-width: 94vw; max-height: 96vh; text-align: center; color: var(--cream); }
 dialog::backdrop { background: #030605f2; }
 dialog img { max-height: 80vh; margin: 0 auto; border-radius: 16px; }
