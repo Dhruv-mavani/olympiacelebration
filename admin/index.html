@@ -3,15 +3,18 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1210">
   <meta name="robots" content="noindex, nofollow">
   <title>Change photos · Olympia Celebration</title>
   <link rel="icon" href="/images/icon.png">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Sacramento&family=Tilt+Neon&family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/admin/admin.css">
 </head>
 <body>
-<header>
-  <img src="/images/logo.webp" alt="" width="40" height="40">
-  <h1>Change photos</h1>
+<header class="top">
+  <img src="/images/logo.webp" alt="" width="36" height="36">
+  <span>Change photos</span>
   <button type="button" id="signout" class="plain" hidden>Sign out</button>
 </header>
 
@@ -27,42 +30,49 @@
     <p class="error" id="loginError" role="alert"></p>
   </form>
 
+  <!-- A small copy of the website, in the same order, so each photo is where the owner remembers it. -->
   <div id="panel" hidden>
-    <p class="help">Your photos are listed below <b>in the same order as on your website</b>, from top to bottom.</p>
+    <p class="guide">This is your website. <b>Tap any photo to change it.</b></p>
 
-    <nav class="map" aria-label="Your website, from top to bottom">
-      <p>Your website, top to bottom</p>
-      <ol>
-        <li class="off">Glowing name sign <small>no photos here</small></li>
-        <li><a href="#part1"><b>1</b> “Step inside” arches <small>5 photos</small></a></li>
-        <li><a href="#part2"><b>2</b> “More corners” photo row <small id="count"></small></a></li>
-        <li class="off">Prices, reviews, booking, map <small>no photos here</small></li>
-      </ol>
-    </nav>
-
-    <ul class="tips">
-      <li><b>Change photo</b>: pick a picture from your phone. It saves by itself.</li>
-      <li><b>Show me on website</b>: jumps to that exact photo and marks it.</li>
-      <li>Tall (upright) photos look best. The website updates in a few minutes.</li>
-    </ul>
-
-    <section id="part1">
-      <h2><b>1</b> “Step inside” arches</h2>
-      <p class="help">Visitors see these one after another while scrolling. The words under each photo stay the same, so pick a photo of the <b>same spot</b>.</p>
-      <ol class="rows" id="tour"></ol>
+    <section class="sign" aria-label="Top of your website">
+      <p class="neon">Happy Birthday<br>Your Name</p>
+      <span class="fake">Book this celebration</span>
+      <p class="none">Top of the website · no photos here</p>
     </section>
 
-    <section id="part2">
-      <h2><b>2</b> “More corners” photo row</h2>
-      <p class="help">A row that visitors swipe sideways. Number 1 below is the first one on the left.</p>
-      <ol class="rows" id="gallery"></ol>
-      <div class="actions">
-        <label class="button" tabindex="0" id="addLabel">+ Add a photo to this row<input type="file" id="add" accept="image/*" hidden></label>
-        <button type="button" id="restore" class="plain">Bring back the original row</button>
-      </div>
+    <section aria-labelledby="stepTitle">
+      <h2 id="stepTitle">Step inside.</h2>
+      <ol id="tour"></ol>
     </section>
+
+    <p class="ribbon" aria-hidden="true">Designed &amp; built by Wacko Studios</p>
+
+    <section aria-labelledby="cornersTitle">
+      <h2 id="cornersTitle">More corners to explore.</h2>
+      <p class="swipe">Swipe sideways ⟷</p>
+      <div class="strip" id="gallery"></div>
+      <button type="button" id="restore" class="plain">Bring back the original row</button>
+    </section>
+
+    <section class="rest" aria-label="Rest of your website">
+      <h2>Two ways to party.</h2>
+      <div class="prices"><span>₹1,299</span><span>₹1,999</span></div>
+      <h2>Guests on Google.</h2>
+      <p class="stars">★★★★★</p>
+      <h2>Reserve your night.</h2>
+      <p class="none">Bottom of the website · no photos here</p>
+    </section>
+
+    <p class="open"><a href="/" target="_blank" rel="noopener">Open the real website ↗</a></p>
   </div>
 </main>
+
+<!-- Opens when a photo is tapped -->
+<dialog id="sheet" aria-labelledby="sheetTitle">
+  <div class="sheet-head"><h3 id="sheetTitle"></h3><button type="button" class="plain" id="close">Close</button></div>
+  <img id="sheetPhoto" alt="">
+  <div id="sheetBody"></div>
+</dialog>
 
 <div id="status" role="status" aria-live="polite"></div>
 

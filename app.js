@@ -190,7 +190,9 @@
 
   /* ---------- Photos the owner changed on /admin ---------- */
   // If this fails for any reason, the photos built into the site stay in place.
-  fetch("/api/photos").then(r => r.ok ? r.json() : Promise.reject()).then(list => {
+  // When the owner jumps here from /admin, skip the caches so a just-saved photo is already there.
+  const fromAdmin = new URLSearchParams(location.search).has("spot");
+  fetch(fromAdmin ? "/api/photos?fresh=" + Date.now() : "/api/photos").then(r => r.ok ? r.json() : Promise.reject()).then(list => {
     $$("img[data-slot]").forEach(img => {
       const src = list.slots?.[img.dataset.slot], original = img.getAttribute("src");
       if (!src) return;

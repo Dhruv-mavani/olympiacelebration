@@ -9,7 +9,7 @@
     ["walk-2", T.s2_t[0], "images/flower-ceiling.webp", T.s2_p[0]],
     ["walk-3", T.s3_t[0], "images/lounge.webp", T.s3_p[0]],
     ["walk-4", T.s4_t[0], "images/birthday-stage.webp", T.s4_p[0]],
-    ["walk-5", "Projector (“All yours”)", "images/movie-night.webp", T.s5_p[0]]
+    ["walk-5", T.s5_t[0], "images/movie-night.webp", T.s5_p[0]]
   ];
   const MESSAGES = {
     password: "That password is not correct.",
@@ -87,80 +87,106 @@
   }
   const editGallery = edit => (next, url) => { next.gallery = next.gallery || structuredClone(S.gallery); edit(next.gallery, url); };
 
-  function picker(label, onFile, plain = false) {
+  function picker(label, onFile) {
     const input = el("input", { type: "file", accept: "image/*", hidden: true });
     input.onchange = () => { if (input.files[0]) onFile(input.files[0]); input.value = ""; };
-    const wrap = el("label", { className: "button" + (plain ? " plain" : ""), tabIndex: 0 }, label, input);
+    const wrap = el("label", { className: "button", tabIndex: 0 }, label, input);
     wrap.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); input.click(); } };
     return wrap;
   }
   const button = (text, onclick, props = {}) => el("button", { type: "button", className: "plain", textContent: text, onclick, ...props });
+  const seeIt = spot => el("a", { className: "see", href: "/?spot=" + spot, target: "_blank", rel: "noopener", textContent: "See it on the real website ↗" });
 
-  const seeIt = spot => el("a", { className: "see", href: "/?spot=" + spot, target: "_blank", rel: "noopener", textContent: "Show me on website ↗" });
-  // One photo: its number and picture on the left, what it is in the middle, buttons underneath.
-  const row = (number, src, arch, info, actions) => el("li", { className: "card" },
-    el("div", { className: "thumb" + (arch ? " arch" : "") },
-      el("img", { src: address(src), alt: "", loading: "lazy" }), el("b", { textContent: number })),
-    el("div", { className: "info" }, ...info),
-    el("div", { className: "actions" }, ...actions));
+  /* ---------- The panel for one photo ---------- */
+  const sheet = $("#sheet");
+  let current = null;      // which photo the panel is showing: a tour slot, "tour-card" or a gallery number
+  let changed = null;    // the photo to outline after saving
+  const closeSheet = () => { current = null; if (sheet.open) sheet.close(); };
+  $("#close").onclick = closeSheet;
+  sheet.addEventListener("close", () => { current = null; });
+  sheet.addEventListener("click", e => { if (e.target === sheet && e.clientY < sheet.getBoundingClientRect().top) closeSheet(); });
 
-  function render() {
-    $("#tour").replaceChildren(...TOUR.map(([id, name, original, words], i) => {
-      const mine = list.slots[id];
-      const actions = [picker("Change photo", file => change((next, url) => { next.slots[id] = url; }, file))];
-      if (mine) actions.push(button("Use original", () => change(next => { delete next.slots[id]; })));
-      return row(i + 1, mine || original, true, [
-        el("h3", { textContent: name }),
-        el("p", { textContent: `Arch ${i + 1} of ${TOUR.length}. “${words}”` }),
-        seeIt(id)
-      ], actions);
-    }));
+  // A change closes the panel first, so the progress message is visible.
+  function apply(spot, edit, file) { closeSheet(); changed = spot; return change(edit, file); }
 
-    const items = gallery();
-    $("#count").textContent = `${items.length + 1} photos`;
-
-    // The first card of the row is the Instagram video; only its cover picture can change.
-    const cover = list.slots["tour-card"];
-    const coverActions = [picker("Change photo", file => change((next, url) => { next.slots["tour-card"] = url; }, file))];
-    if (cover) coverActions.push(button("Use original", () => change(next => { delete next.slots["tour-card"]; })));
-    const first = row(1, cover || "images/storefront.webp", true, [
-      el("h3", { textContent: "Video cover (▶)" }),
-      el("p", { textContent: "Always first. Tapping it opens your Instagram video." }),
-      seeIt("tour-card")
-    ], coverActions);
-
-    $("#gallery").replaceChildren(first, ...items.map((g, i) => {
-      const name = el("input", { type: "text", value: titleOf(g), maxLength: 40 });
-      name.onchange = () => change(editGallery(all => { all[i] = { src: all[i].src, title: name.value }; if (!name.value.trim()) all[i].key = g.key; }));
-      const move = by => change(editGallery(all => { all.splice(i + by, 0, ...all.splice(i, 1)); }));
-      // Removing needs a second tap, so one slip of the thumb cannot delete a photo.
-      const remove = button("Remove", () => {
-        if (remove.dataset.sure) return change(editGallery(all => { all.splice(i, 1); }));
-        remove.dataset.sure = "1"; remove.textContent = "Tap again to remove";
-        setTimeout(() => { delete remove.dataset.sure; remove.textContent = "Remove"; }, 4000);
-      });
-      return row(i + 2, g.src, true, [
-        el("label", { className: "name" }, el("span", { textContent: "Name shown on this photo" }), name),
-        seeIt("gallery-" + i)
-      ], [
-        picker("Change photo", file => change(editGallery((all, url) => { all[i] = { ...all[i], src: url }; }), file)),
+  function fillSheet() {
+    if (current === null) return;
+    const body = $("#sheetBody");
+    if (typeof current === "string") {
+      const i = TOUR.findIndex(t => t[0] === current), id = current;
+      const [, name, original] = i < 0 ? [id, "Video cover", "images/storefront.webp"] : TOUR[i];
+      $("#sheetTitle").textContent = name;
+      $("#sheetPhoto").src = address(list.slots[id] || original);
+      body.replaceChildren(
+        picker("📷 Choose new photo", file => apply(id, (next, url) => { next.slots[id] = url; }, file)),
+        ...(list.slots[id] ? [button("Go back to the original photo", () => apply(id, next => { delete next.slots[id]; }))] : []),
+        el("p", { className: "note", textContent: i < 0 ? "This picture is behind the ▶ button for your Instagram video." : "Pick a photo of the same spot, because the words next to it stay the same." }),
+        seeIt(id));
+      return;
+    }
+    const i = current, items = gallery(), g = items[i];
+    $("#sheetTitle").textContent = titleOf(g);
+    $("#sheetPhoto").src = address(g.src);
+    const name = el("input", { type: "text", value: titleOf(g), maxLength: 40 });
+    name.onchange = () => change(editGallery(all => { all[i] = { src: all[i].src, title: name.value }; if (!name.value.trim()) all[i].key = g.key; }));
+    // Moving keeps the panel open, so it can be tapped several times.
+    const move = by => { current = changed = i + by; change(editGallery(all => { all.splice(i + by, 0, ...all.splice(i, 1)); })); };
+    // Removing needs a second tap, so one slip of the thumb cannot delete a photo.
+    const remove = button("Remove this photo", () => {
+      if (remove.dataset.sure) return apply(null, editGallery(all => { all.splice(i, 1); }));
+      remove.dataset.sure = "1"; remove.textContent = "Tap again to remove it";
+    });
+    body.replaceChildren(
+      picker("📷 Choose new photo", file => apply(i, editGallery((all, url) => { all[i] = { ...all[i], src: url }; }), file)),
+      el("label", {}, el("span", { textContent: "Name written on the photo" }), name),
+      el("div", { className: "pair" },
         button("◀ Move left", () => move(-1), { disabled: i === 0 }),
-        button("Move right ▶", () => move(1), { disabled: i === items.length - 1 }),
-        remove
-      ]);
-    }));
-    $("#restore").hidden = !list.gallery;
+        button("Move right ▶", () => move(1), { disabled: i === items.length - 1 })),
+      el("p", { className: "note", textContent: `Photo ${i + 2} of ${items.length + 1} in the row` }),
+      remove,
+      seeIt("gallery-" + i));
+  }
+  function openSheet(spot) { current = spot; fillSheet(); sheet.showModal(); sheet.scrollTop = 0; }
+
+  /* ---------- The small copy of the website ---------- */
+  function photo(spot, src, label, extra = []) {
+    const b = el("button", { type: "button", className: "photo" + (spot === changed ? " changed" : ""), onclick: () => openSheet(spot) },
+      el("img", { src: address(src), alt: "", loading: "lazy" }), ...extra,
+      el("span", { className: "edit", textContent: "✎ Change" }));
+    b.setAttribute("aria-label", "Change photo: " + label);
+    return b;
   }
 
-  $("#add").onchange = e => {
-    const file = e.target.files[0];
-    if (file) change(editGallery((all, url) => { all.push({ src: url, title: "New photo" }); }), file);
-    e.target.value = "";
-  };
-  $("#addLabel").onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); $("#add").click(); } };
+  function render() {
+    $("#tour").replaceChildren(...TOUR.map(([id, name, original, words], i) =>
+      el("li", {},
+        photo(id, list.slots[id] || original, name),
+        el("div", {},
+          el("h3", { textContent: name }),
+          el("p", { textContent: words }),
+          el("div", { className: "bars" }, ...TOUR.map((_, n) => el("i", { className: n <= i ? "done" : "" })))))));
+
+    const strip = $("#gallery"), at = strip.scrollLeft;
+    const cover = photo("tour-card", list.slots["tour-card"] || "images/storefront.webp", "Video cover",
+      [el("span", { className: "play", textContent: "▶" }), el("span", { className: "title", textContent: "Instagram video" })]);
+    cover.classList.add("tour-card");
+    const input = el("input", { type: "file", accept: "image/*", hidden: true });
+    input.onchange = () => {
+      const file = input.files[0];
+      if (file) { changed = gallery().length; change(editGallery((all, url) => { all.push({ src: url, title: "New photo" }); }), file); }
+    };
+    const add = el("label", { className: "add", tabIndex: 0 }, el("b", { textContent: "+" }), "Add a photo", input);
+    add.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); input.click(); } };
+    strip.replaceChildren(cover, ...gallery().map((g, i) =>
+      photo(i, g.src, titleOf(g), [el("span", { className: "title", textContent: titleOf(g) })])), add);
+    strip.scrollLeft = at;
+    $("#restore").hidden = !list.gallery;
+    fillSheet();
+  }
+
   $("#restore").onclick = () => {
     const b = $("#restore");
-    if (b.dataset.sure) { delete b.dataset.sure; b.textContent = "Bring back the original row"; return change(next => { next.gallery = null; }); }
+    if (b.dataset.sure) { delete b.dataset.sure; b.textContent = "Bring back the original row"; changed = null; return change(next => { next.gallery = null; }); }
     b.dataset.sure = "1"; b.textContent = "Tap again: your changes to this row will be lost";
   };
 
@@ -180,6 +206,6 @@
     submit.disabled = false;
   };
   $("#show").onchange = e => { $("#password").type = e.target.checked ? "text" : "password"; };
-  $("#signout").onclick = async () => { await api("logout", "{}").catch(() => {}); say(""); show("login"); };
+  $("#signout").onclick = async () => { closeSheet(); await api("logout", "{}").catch(() => {}); say(""); show("login"); };
   open();
 })();
